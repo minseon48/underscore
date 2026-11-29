@@ -43,12 +43,14 @@ const useInitToken = () => {
                     }
                 }catch (e) {
                     console.error(e)
+                    if(!window.location.pathname.startsWith("/auth")){
+                        window.location.href="/auth/join"}
                     }
             }
         init()
         }, [])
 
-    return { tokenReady }
+    return { tokenReady, checked }
     }
 
 export default useInitToken
