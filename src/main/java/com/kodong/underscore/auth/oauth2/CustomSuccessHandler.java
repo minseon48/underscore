@@ -30,7 +30,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     private final RefreshTokenRepository refreshTokenRepository;
 
     @Value("${app.frontend-url")
-    private final String frontendUrl;
+    private String frontendUrl;
 
 
     @Override

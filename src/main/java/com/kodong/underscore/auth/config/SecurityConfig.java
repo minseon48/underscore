@@ -36,7 +36,7 @@ public class SecurityConfig {
     private final RefreshTokenRepository refreshTokenRepository;
 
     @Value("${app.frontend-url")
-    private final String frontendUrl;
+    private String frontendUrl;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws  Exception{
