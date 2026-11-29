@@ -50,7 +50,7 @@ const useInitToken = () => {
         init()
         }, [])
 
-    return { tokenReady, checked }
+    return { tokenReady }
     }
 
 export default useInitToken
