@@ -1,5 +1,6 @@
 package com.kodong.underscore.auth.oauth2;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.kodong.underscore.auth.dto.CustomOAuth2User;
 import com.kodong.underscore.auth.entity.RefreshToken;
 import com.kodong.underscore.auth.jwt.JWTUtil;
@@ -9,6 +10,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -26,6 +28,9 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
     private final JWTUtil jwtUtil;
     private final RefreshTokenRepository refreshTokenRepository;
+
+    @Value("${app.frontend-url")
+    private final String frontendUrl;
 
 
     @Override
@@ -56,7 +61,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         if(customUserDetails.isNewUser()){
             response.sendRedirect("http://localhost:3001/auth/join/complete");
         }else{
-            response.sendRedirect("http://localhost:3001/map");
+            response.sendRedirect(frontendUrl + "/map");
         }
 
     }
