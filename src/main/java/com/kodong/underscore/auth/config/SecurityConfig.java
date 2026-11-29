@@ -8,14 +8,15 @@ import com.kodong.underscore.auth.repository.RefreshTokenRepository;
 import com.kodong.underscore.auth.service.CustomOauth2UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -34,8 +35,12 @@ public class SecurityConfig {
     private final CustomSuccessHandler customSuccessHandler;
     private final RefreshTokenRepository refreshTokenRepository;
 
+    @Value("${app.frontend-url")
+    private final String frontendUrl;
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws  Exception{
+
 
         //cors 설정
         http
@@ -45,7 +50,9 @@ public class SecurityConfig {
 
                         CorsConfiguration configuration = new CorsConfiguration();
 
-                        configuration.setAllowedOrigins(Collections.singletonList("http://localhost:3001"));
+                        configuration.setAllowedOrigins(Arrays.asList(
+                                                                "http://localhost:3001",
+                                                                frontendUrl));
                         configuration.setAllowedMethods(Collections.singletonList("*"));
                         configuration.setAllowCredentials(true);
                         configuration.setAllowedHeaders(Collections.singletonList("*"));
@@ -73,7 +80,7 @@ public class SecurityConfig {
 
         http
                 .authorizeHttpRequests((auth) -> auth
-                        .requestMatchers("/auth/login","/login", "/", "/join").permitAll()
+                        .requestMatchers("/auth/login","/login", "/", "/join", "/error").permitAll()
                         .requestMatchers("/reissue","/run-batch-job", "/run-business-attraction-job").permitAll()
 
                         .requestMatchers("/admin").hasRole("ADMIN")
@@ -90,10 +97,13 @@ public class SecurityConfig {
         //oauth2
         http
                 .oauth2Login((oauth2) -> oauth2
-                        .loginPage("/auth/login")
                         .userInfoEndpoint((userInfoEndpointConfig) -> userInfoEndpointConfig
                                 .userService(customOauth2UserService))
                         .successHandler(customSuccessHandler));
+
+        http
+                .exceptionHandling((e) -> e
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
 
 
 
