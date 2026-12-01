@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const BACKEND = process.env.BACKEND_URL || "http://52.63.156.119:8080"
+
 const nextConfig = {
   output: "standalone",
   compiler: {
@@ -27,6 +29,11 @@ const nextConfig = {
         ],
         destination: `${process.env.NEXT_PUBLIC_API_KAKAO_URL || "https://dapi.kakao.com"}/v2/local/search/category.json?category_group_code=:category_group_code&rect=:rect&page=:page&size=:size`,
       },
+
+      //백엔드(EC2) 프록시
+      { source: "/api/:path*", destination: `${BACKEND}/:path*`},
+      { source: "/oauth2/authorization/:path*", destination: `${BACKEND}/oauth2/authorization/:path*` },
+      { source: "/login/oauth2/code/:path*", destination: `${BACKEND}/login/oauth2/code/:path*` },
     ]
   },
 }
