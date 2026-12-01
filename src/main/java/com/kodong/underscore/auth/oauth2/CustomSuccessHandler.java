@@ -59,7 +59,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
 
         if(customUserDetails.isNewUser()){
-            response.sendRedirect("http://localhost:3001/auth/join/complete");
+            response.sendRedirect(frontendUrl+ "/auth/join/complete");
         }else{
             response.sendRedirect(frontendUrl + "/map");
         }
