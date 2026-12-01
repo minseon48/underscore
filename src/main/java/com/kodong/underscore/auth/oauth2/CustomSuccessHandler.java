@@ -29,7 +29,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     private final JWTUtil jwtUtil;
     private final RefreshTokenRepository refreshTokenRepository;
 
-    @Value("${app.frontend-url")
+    @Value("${app.frontend-url}")
     private String frontendUrl;
 
 
@@ -59,7 +59,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
 
         if(customUserDetails.isNewUser()){
-            response.sendRedirect(frontendUrl+ "/auth/join/complete");
+            response.sendRedirect(frontendUrl + "/auth/join/complete");
         }else{
             response.sendRedirect(frontendUrl + "/map");
         }
