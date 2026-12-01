@@ -35,7 +35,7 @@ public class SecurityConfig {
     private final CustomSuccessHandler customSuccessHandler;
     private final RefreshTokenRepository refreshTokenRepository;
 
-    @Value("${app.frontend-url")
+    @Value("${app.frontend-url}")
     private String frontendUrl;
 
     @Bean
