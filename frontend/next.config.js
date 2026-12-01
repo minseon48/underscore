@@ -31,7 +31,7 @@ const nextConfig = {
       //백엔드(EC2) 프록시
       { source: "/api/:path*", destination: `${BACKEND}/:path*`},
       { source: "/oauth2/authorization/:path*", destination: `${BACKEND}/oauth2/authorization/:path*` },
-      { source: "/login/oauth2/code/:path*", destination: `${BACKEND}/login/oauth2/code/:path*` },}
+      { source: "/login/oauth2/code/:path*", destination: `${BACKEND}/login/oauth2/code/:path*` },
     ]
   },
 }
