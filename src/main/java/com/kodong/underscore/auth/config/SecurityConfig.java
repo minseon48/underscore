@@ -99,7 +99,11 @@ public class SecurityConfig {
                 .oauth2Login((oauth2) -> oauth2
                         .userInfoEndpoint((userInfoEndpointConfig) -> userInfoEndpointConfig
                                 .userService(customOauth2UserService))
-                        .successHandler(customSuccessHandler));
+                        .successHandler(customSuccessHandler)
+                        .failureHandler((request, response, exception) -> {
+                            exception.printStackTrace();//실패 원인 로그에 출력
+                            response.sendRedirect(frontendUrl + "/auth/join?error=true");
+                        }));
 
         http
                 .exceptionHandling((e) -> e
