@@ -31,9 +31,11 @@ public class ReissueController {
 
         Cookie[] cookies = request.getCookies();
 
-        for(Cookie cookie : cookies){
-            if(cookie.getName().equals("refresh")){
-                refresh = cookie.getValue();
+        if(cookies != null){
+            for(Cookie cookie : cookies){
+                if(cookie.getName().equals("refresh")){
+                    refresh = cookie.getValue();
+                }
             }
         }
 
