@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const BACKEND = process.env.BACKEND_URL || "http://52.63.156.119:8080"
+
 const nextConfig = {
   output: "standalone",
   compiler: {
