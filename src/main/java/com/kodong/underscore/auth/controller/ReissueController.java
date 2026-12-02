@@ -33,8 +33,10 @@ public class ReissueController {
 
         if(cookies != null){
             for(Cookie cookie : cookies){
-                if(cookie.getName().equals("refresh")){
+                if(cookie.getName().equals("refresh") &&
+                        refreshTokenRepository.existsByToken(cookie.getValue())){
                     refresh = cookie.getValue();
+                    break;
                 }
             }
         }
@@ -112,7 +114,7 @@ public class ReissueController {
         Cookie cookie = new Cookie(key,value);
         cookie.setMaxAge(24*60*60);
         //cookie.setSecure(true);
-        //cookie.setPath("/");
+        cookie.setPath("/");
         cookie.setHttpOnly(true);
 
         return cookie;
