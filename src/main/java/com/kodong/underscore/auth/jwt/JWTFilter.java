@@ -5,7 +5,6 @@ import com.kodong.underscore.auth.dto.UserDTO;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +12,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
+import io.jsonwebtoken.JwtException;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -46,6 +46,10 @@ public class JWTFilter extends OncePerRequestFilter {
 
             //response status code
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }catch(JwtException | IllegalArgumentException e){
+            //형식이 잘못된 토큰은 인증 없이 다음 필터로
+            filterChain.doFilter(request,response);
             return;
         }
 
@@ -81,40 +85,6 @@ public class JWTFilter extends OncePerRequestFilter {
         filterChain.doFilter(request,response);
 
 
-//        String authorization = null;
-//        Cookie[] cookies = request.getCookies();
-//
-//        for(Cookie cookie : cookies){
-//
-//            if(cookie.getName().equals("Authorization")){
-//                authorization = cookie.getValue();
-//            }
-//        }
-
-
-//        //Authorization 헤더 검증
-//        if(authorization == null){
-//            System.out.println("token null");
-//            filterChain.doFilter(request,response);
-//
-//            //조건이 해당되면 메소드 종료(필수)
-//            return;
-//        }
-//
-//        //토큰
-//        String token = authorization;
-
-//        if(jwtUtil.isExpired(token)){
-//            System.out.println("token expired");
-//            filterChain.doFilter(request,response);
-//
-//            //조건이 해당되면 메소드 종료
-//            return;
-//        }
-
-
-
-
 
     }
 
@@ -122,7 +92,12 @@ public class JWTFilter extends OncePerRequestFilter {
         String authorization = request.getHeader("Authorization");
 
         if(authorization != null && authorization.startsWith("Bearer ")){
-            return authorization.substring(7);
+            String token = authorization.substring(7);
+
+            if(token.chars().filter(c -> c == '.').count() != 2){
+                return null; //jwt 형식인 . 2개가 아닐 경우 토큰 없음으로 처리
+            }
+            return token;
         }
 
         return null;
