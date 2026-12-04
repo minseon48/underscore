@@ -38,8 +38,8 @@ const MypageProfileMain = (props: MypageProfileMainProps) => {
       </MypageView.Header>
       <MypageView.Row>
         <MypageView.Group>
-          <MypageView.Label>이름</MypageView.Label>
-          <MypageView.Text>{profileData?.name}</MypageView.Text>
+          <MypageView.Label>닉네임</MypageView.Label>
+          <MypageView.Text>{profileData?.nickname}</MypageView.Text>
         </MypageView.Group>
         <MypageView.Group>
           <MypageView.Label>이메일</MypageView.Label>
