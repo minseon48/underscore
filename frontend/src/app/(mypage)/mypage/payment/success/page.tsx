@@ -52,7 +52,7 @@ export default function PaymentSuccessPage(){
             })()
         }, [searchParams, router])
 
-    useEffect=(() => {
+    useEffect(() => {
         console.log("[success] mounted")
         return () => console.log("[success] unmounted")
 
