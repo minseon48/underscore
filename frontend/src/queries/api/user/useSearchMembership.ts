@@ -27,13 +27,14 @@ export const fetchSearchMembership: TypeFetchList<TypeSearchMembershipResult, nu
   return data
 }
 
-const useSearchMembership = () => {
+const useSearchMembership = (options?: {enabled?:boolean }) => {
   const context = useQuery({
     queryKey: getCacheKey(userKey).membership.default.toKey(),
     queryFn: async () => {
       const data = await fetchSearchMembership(null, {})
       return data
     },
+    enabled: options?.enabled ?? true
   })
 
   return {
