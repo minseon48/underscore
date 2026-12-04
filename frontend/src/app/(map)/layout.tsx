@@ -20,10 +20,10 @@ interface PageLayoutProps extends React.PropsWithChildren {
 
 const PageLayout = (props: PageLayoutProps) => {
   const { children } = props
-  useInitToken()
 
-  const { data: profileData } = useSearchProfile()
-  const { data: membershipData } = useSearchMembership()
+  const { tokenReady } = useInitToken()
+  const { data: profileData } = useSearchProfile({ enabled: tokenReady })
+  const { data: membershipData } = useSearchMembership({ enabled: tokenReady })
   const [isOpen, setIsOpen] = useState(false)
 
   useEffect(() => {
