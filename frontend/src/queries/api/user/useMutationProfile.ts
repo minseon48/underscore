@@ -5,22 +5,23 @@ import { userKey } from "@/queries/api/user"
 import { TypeFetchList } from "@/types/cache"
 
 export type TypePostProfileParams = {
-  name: string
-  email: string
+  nickname: string
 }
 
-export type TypePostProfileResult = null
+export type TypePostProfileResult = {
+    nickname: string
+    email: string | null
+    }
 
 export const postProfile: TypeFetchList<TypePostProfileResult, null, TypePostProfileParams> = async (
   key,
-  { name, email },
+  { nickname },
 ) => {
   const token = await getToken()
   const { data } = await axios.post(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/profile`,
+    `${process.env.NEXT_PUBLIC_API_URL}/api/user/edit`,
     {
-      name,
-      email,
+      nickname
     },
     {
       headers: {
@@ -44,16 +45,19 @@ const useMutationProfile = () => {
     AxiosError,
     TypePostProfileParams
   >({
-    mutationFn: async ({ name, email }) => {
-      const data = await postProfile(null, { name, email })
+    mutationFn: async ({ nickname }) => {
+      const data = await postProfile(null, { nickname })
       return data
     },
     onSuccess: () => {
       handleOnSuccess()
     },
     onError: (error) => {
-      // TODO
-      alert("저장 실패!")
+      if(error.response?.status === 409){
+          alert("이미 사용 중인 닉네임입니다.")
+          }else{
+               alert("저장 실패!")
+              }
       console.error(error)
     },
   })
