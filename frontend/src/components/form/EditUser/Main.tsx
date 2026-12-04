@@ -38,7 +38,10 @@ const EditUserMain = FormHoc<TypeEditUser>((props: EditUserMainProps) => {
             placeholder={formPlaceholder?.nickname}
             prefixEl={<Icon name="User" aria-hidden={true} />}
           />
-          <Helper variants="error">{formState?.errors?.nickname?.message}</Helper>
+          <Helper variants="error">{formState?.errors?.nickname?.message
+                                        ? String(formState.errors.nickname.message)
+                                        : undefined}
+          </Helper>
         </FormHoc.Group>
       </FormHoc.Row>
     </EditUserMainContainer>
