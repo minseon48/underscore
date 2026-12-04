@@ -13,6 +13,7 @@ export default function PaymentSuccessPage(){
 
 
     useEffect(() => {
+        console.log("[success] effect run", requestedRef.current)
             if(requestedRef.current) return
 
 
@@ -50,5 +51,11 @@ export default function PaymentSuccessPage(){
                     }
             })()
         }, [searchParams, router])
+
+    useEffect(() => {
+        console.log("[success] mounted")
+        return () => console.log("[success] unmounted")
+
+        }, [])
     return <p>{message}</p>
     }
