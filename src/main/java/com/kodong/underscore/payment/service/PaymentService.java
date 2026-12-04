@@ -13,6 +13,7 @@ import com.kodong.underscore.payment.dto.*;
 import com.kodong.underscore.payment.entity.Payment;
 import com.kodong.underscore.payment.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,6 +24,8 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -30,6 +33,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.*;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class PaymentService {
@@ -155,8 +159,12 @@ public class PaymentService {
                     .body(body)
                     .retrieve()
                     .body(PaymentConfirmResponse.class);
-        } catch (Exception e){
+        } catch (RestClientResponseException e){
+            log.error("토스 승인 실패 status={}, body={}", e.getStatusCode(), e.getResponseBodyAsString());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"토스 결제 승인 요청에 실패했습니다.",e);
+        }catch(Exception e){
+            log.error("토스 승인 호출 중 예외",e);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "토스 결제 승인 요청에 실패했습니다.",e);
         }
     }
 
@@ -165,8 +173,8 @@ public class PaymentService {
         LocalDate today = now.toLocalDate();
 
         UserMembership membership = userMembershipRepository.findByUser(user)
-                        .orElseThrow(() -> new ResponseStatusException(
-                                HttpStatus.NOT_FOUND, "이용권 정보가 없습니다."));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "이용권 정보가 없습니다."));
 
         LocalDateTime currentExpiredAt = membership.getExpiredAt();
         LocalDateTime startedAt;
@@ -176,8 +184,8 @@ public class PaymentService {
         boolean stillActive = currentExpiredAt != null && currentExpiredAt.toLocalDate().isAfter(today);
 
         if(stillActive){
-           startedAt = membership.getStartedAt() != null ? membership.getStartedAt() : now;
-           newExpiredAt = currentExpiredAt.plusMonths(plan.getPeriod());
+            startedAt = membership.getStartedAt() != null ? membership.getStartedAt() : now;
+            newExpiredAt = currentExpiredAt.plusMonths(plan.getPeriod());
         }else{
             //만료전을 제외한 경우
             startedAt = now;
@@ -215,7 +223,7 @@ public class PaymentService {
         if(payment.getPaymentKey() == null || payment.getPaymentKey().isBlank()){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"결제키가 없어 환불할 수 없습니다.");
         }
-        
+
         PaymentCancelResponse toss = requestTossCancel(payment.getPaymentKey(), cancelReason);
 
         if (!"CANCELED".equals(toss.getStatus())) {
