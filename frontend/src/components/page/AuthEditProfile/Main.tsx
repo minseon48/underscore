@@ -25,15 +25,13 @@ const AuthEditProfileMain = (props: AuthEditProfileMainProps) => {
 
   const editUser = useForm<TypeEditUser>({
     defaultValues: {
-      name: profileData?.name,
-      email: profileData?.email,
+      nickname: profileData?.nickname,
     },
   })
 
   const onSubmit = (data: TypeEditUser) => {
     postProfileAsync({
-      name: data?.name,
-      email: data.email,
+      nickname: data?.nickname,
     })
   }
 

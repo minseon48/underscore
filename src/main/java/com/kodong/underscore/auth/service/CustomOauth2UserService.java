@@ -50,7 +50,7 @@ public class CustomOauth2UserService extends DefaultOAuth2UserService {
             User user = new User();
             user.setUsername(username);
             user.setEmail(oAuth2Response.getEmail());
-            user.setName(oAuth2Response.getName());
+            user.setNickname(oAuth2Response.getName());
             user.setRole("ROLE_USER");
 
             userRepository.save(user);
@@ -58,7 +58,7 @@ public class CustomOauth2UserService extends DefaultOAuth2UserService {
 
             UserDTO userDTO = new UserDTO();
             userDTO.setUsername(username);
-            userDTO.setName(oAuth2Response.getName());
+            userDTO.setNickname(oAuth2Response.getName());
             userDTO.setRole("ROLE_USER");
             userDTO.setNewUser(true);
 
@@ -70,7 +70,7 @@ public class CustomOauth2UserService extends DefaultOAuth2UserService {
 
             UserDTO userDTO = new UserDTO();
             userDTO.setRole(existUser.getRole());
-            userDTO.setName(oAuth2Response.getName());
+            userDTO.setNickname(oAuth2Response.getName());
             userDTO.setUsername(existUser.getUsername());
             userDTO.setNewUser(false);
 

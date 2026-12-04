@@ -78,8 +78,8 @@ const LayoutHeader = (props: LayoutHeaderProps) => {
           aria-label={isLoggedIn ? "프로필 메뉴" : "로그인"}
           onClick={onProfileClick}
         >
-          {profileData?.name?.[0] ? (
-            <span>{profileData.name[0]}</span>
+          {profileData?.nickname?.[0] ? (
+            <span>{profileData.nickname[0]}</span>
           ) : (
             <Icon name="User" aria-hidden={true} />
           )}

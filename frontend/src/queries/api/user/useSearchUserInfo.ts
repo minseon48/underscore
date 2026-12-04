@@ -4,7 +4,7 @@ import { getCacheKey, getToken } from "@/libs/cache"
 import { userKey } from "@/queries/api/user"
 
 export type TypeSearchUserInfoResult = {
-    name : string
+    nickname : string
     email : string
  }
 

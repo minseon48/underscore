@@ -26,6 +26,14 @@ public class KakaoResponse implements OAuth2Response{
 
     @Override
     public String getName() {
+        Object account = attribute.get("kakao_account");
+        if (account instanceof Map<?, ?> accountMap) {
+            Object profile = accountMap.get("profile");
+            if (profile instanceof Map<?, ?> profileMap) {
+                Object nickname = profileMap.get("nickname");
+                if (nickname != null) return nickname.toString();
+            }
+        }
         return null;
     }
 }
