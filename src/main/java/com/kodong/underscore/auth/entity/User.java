@@ -19,14 +19,18 @@ public class User {
     private Long id;
 
     private String username;
-    private String name;
+    private String nickname;
     private String email;
     private String role;
 
 
-    public void updateNameAndEmail(String name, String email) {
-        this.name = name;
+    public void updateNameAndEmail(String nickname, String email) {
+        this.nickname = nickname;
         this.email = email;
+    }
+
+    public void updateNickname(String nickname){
+        this.nickname = nickname;
     }
 
 }

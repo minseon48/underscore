@@ -6,7 +6,7 @@ import { TypeFetchList } from "@/types/cache"
 
 export type TypeSearchProfileResult = {
   isSubscribed: boolean
-  name: string
+  nickname: string
   email: string
 }
 

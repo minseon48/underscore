@@ -22,49 +22,26 @@ const EditUserMain = FormHoc<TypeEditUser>((props: EditUserMainProps) => {
     <EditUserMainContainer id="edit-user" onSubmit={handleSubmit(handleValid)} noValidate {...restProps}>
       <FormHoc.Row>
         <FormHoc.Group>
-          <Label asTag="label" htmlFor="email" isRequired={true}>
-            이메일
+          <Label asTag="label" htmlFor="nickname" isRequired={true}>
+            닉네임
           </Label>
           <Input<TypeEditUser>
             control={control}
-            name="email"
+            name="nickname"
             rules={{
               required: {
                 value: true,
-                message: "이메일을 입력해주세요",
-              },
-              pattern: {
-                value: /^[\w-.]+@([\w-.])+[\w-]{2,}$/,
-                message: "이메일 형식을 확인해주세요",
-              },
-            }}
-            type="email"
-            placeholder={formPlaceholder?.email}
-            prefixEl={<Icon name="Mail" aria-hidden={true} />}
-          />
-          <Helper variants="error">{formState?.errors?.email?.message}</Helper>
-        </FormHoc.Group>
-      </FormHoc.Row>
-
-      <FormHoc.Row>
-        <FormHoc.Group>
-          <Label asTag="label" htmlFor="name" isRequired={true}>
-            이름
-          </Label>
-          <Input<TypeEditUser>
-            control={control}
-            name="name"
-            rules={{
-              required: {
-                value: true,
-                message: "이름을 입력해주세요",
+                message: "닉네임을 입력해주세요",
               },
             }}
             type="text"
-            placeholder={formPlaceholder?.name}
+            placeholder={formPlaceholder?.nickname}
             prefixEl={<Icon name="User" aria-hidden={true} />}
           />
-          <Helper variants="error">{formState?.errors?.name?.message}</Helper>
+          <Helper variants="error">{formState?.errors?.nickname?.message
+                                        ? String(formState.errors.nickname.message)
+                                        : undefined}
+          </Helper>
         </FormHoc.Group>
       </FormHoc.Row>
     </EditUserMainContainer>

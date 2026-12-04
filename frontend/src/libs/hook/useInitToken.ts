@@ -12,6 +12,27 @@ const isTokenExpired = (token: string) => {
             }
     }
 
+let reissuePromise: Promise<string | null> | null = null
+
+const reissueOnce = () => {
+    if(!reissuePromise){
+        reissuePromise = axios
+            .post(
+                  `${process.env.NEXT_PUBLIC_API_URL}/reissue`,
+                   {},
+                   { withCredentials: true}
+                )
+                .then((res) =>
+                    res.headers["authorization"]?.replace(/^Bearer\s+/i,"") ?? null
+                )
+                .finally(() => {
+                    reissuePromise = null
+
+                })
+            }
+        return reissuePromise
+    }
+
 const useInitToken = () => {
     const [tokenReady, setTokenReady] = useState(false)
     const calledRef = useRef(false)
@@ -29,28 +50,30 @@ const useInitToken = () => {
 
         const init = async () => {
             try{
-                const res = await axios.post(
-                    `${process.env.NEXT_PUBLIC_API_URL}/reissue`,
-                    {},
-                    { withCredentials: true}
-                    )
+                const newToken = await reissueOnce()
 
-                const token = res.headers["authorization"]?.replace(/^Bearer\s+/i,"")
-
-                if(token) {
-                    Cookies.set("authToken", token, { path: "/"})
+                if(newToken){
+                    Cookies.set("authToken", newToken, { path: "/"})
                     setTokenReady(true)
                     }
-                }catch (e) {
+                }catch (e){
                     console.error(e)
-                    if(!window.location.pathname.startsWith("/auth")){
-                        window.location.href="/auth/join"}
-                    }
-            }
-        init()
-        }, [])
 
-    return { tokenReady }
-    }
+                    //다른 호출이 이미 토큰을 저장했을 수 있으니 한번더 확인
+                    const saved = Cookies.get("authToken")
+                    if(saved && !isTokenExpired(saved)){
+                        setTokenReady(true)
+                        return
+                        }
+
+                    if(!window.location.pathname.startsWith("/auth")){
+                        window.location.href = "/auth/join"
+                        }
+                    }
+                }
+                init()
+                }, [])
+                return { tokenReady }
+                }
 
 export default useInitToken

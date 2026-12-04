@@ -24,7 +24,7 @@ const AuthJoinCompleteMain = (props: AuthJoinCompleteMainProps) => {
       <AuthView.Header>
         <h2>회원가입 완료</h2>
         <p>
-          <span className="text-primary">{data?.name ?? "회원"}</span>님, 환영합니다!
+          <span className="text-primary">{data?.nickname ?? "회원"}</span>님, 환영합니다!
           <br />
           Underscore 서비스를 이용해보세요
         </p>
