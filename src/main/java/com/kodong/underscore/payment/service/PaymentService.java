@@ -91,7 +91,7 @@ public class PaymentService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,"사용자를 찾을 수 없습니다.");
         }
 
-        Payment payment = paymentRepository.findByOrderId(orderId);
+        Payment payment = paymentRepository.findByOrderIdForUpdate(orderId);
 
         if(payment == null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,"결제 정보를 찾을 수 없습니다.");
