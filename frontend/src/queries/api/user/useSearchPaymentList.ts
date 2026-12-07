@@ -11,6 +11,7 @@ export type TypeSearchPaymentListResult = {
   totalCount: number
   items: {
     id: number
+    orderId: string
     subscriptionCode: TypeSubscriptionCode
     effectiveDate: Date
     expirationDate: Date
