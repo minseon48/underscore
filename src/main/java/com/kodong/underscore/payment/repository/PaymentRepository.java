@@ -3,20 +3,23 @@ package com.kodong.underscore.payment.repository;
 import com.kodong.underscore.auth.entity.User;
 import com.kodong.underscore.payment.PaymentState;
 import com.kodong.underscore.payment.entity.Payment;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment,Long> {
-    Payment findByOrderId(String orderId);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Payment p where p.orderId = :orderId")
+    Payment findByOrderIdForUpdate(@Param("orderId") String orderId);
     Payment findByUserAndId(User user, Long id);
 
     @Query("""
