@@ -101,9 +101,9 @@ const MypagePaymentHistoryMain = (props: MypagePaymentHistoryMainProps) => {
             }))}
             columns={[
               {
-                key: "id",
+                key: "orderId",
                 title: "주문번호",
-                dataIndex: "id",
+                dataIndex: "orderId",
               },
               {
                 key: "subscriptionCode",
