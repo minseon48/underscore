@@ -33,7 +33,7 @@ const Page = async (props: PageProps) => {
         <Link href="/mypage">마이페이지</Link>
         <Link href="/mypage/profile">회원정보</Link>
         <Link href="/mypage/payment/history">결제내역</Link>
-        <Link href={`mypage/payment/history/${params?.paymentId ?? 0}`}>{params?.paymentId ?? 0}</Link>
+        <Link href={`/mypage/payment/history/${params?.paymentId ?? 0}`}>{params?.paymentId ?? 0}</Link>
       </Breadcrumb>
       <HydrationBoundary state={dehydratedState}>
         <MypagePaymentDetail />
