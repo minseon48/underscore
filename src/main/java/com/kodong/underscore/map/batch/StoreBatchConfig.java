@@ -5,6 +5,7 @@ import com.kodong.underscore.map.dto.StoreDTO;
 import com.kodong.underscore.map.entity.*;
 import com.kodong.underscore.map.repository.AdministrativeDistrictRepository;
 import com.kodong.underscore.map.repository.BusinessAttractionRepository;
+import com.kodong.underscore.map.repository.SellingRepository;
 import com.kodong.underscore.map.repository.ServiceIndustryRepository;
 import com.kodong.underscore.map.repository.StoreRepository;
 import com.kodong.underscore.map.util.AdministrativeCodeNormalizer;
@@ -31,7 +32,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
@@ -125,49 +125,59 @@ public class StoreBatchConfig {
         return reader;
     }
 
+    /**
+     * 점포 점수 = 점포당 매출(업종 매출 ÷ 유사 업종 점포 수) 기준.
+     * 같은 업종 점포가 많아도 수요(매출)가 충분하면 높은 점수, 수요 대비 점포가 많으면(포화) 낮은 점수.
+     * 임계값은 ScoreApiService.updateStoreThresholds 에서 업종별 25/50/75% 분위로 계산된다.
+     */
     @Bean
     public ItemProcessor<Store, BusinessAttraction> storeItemProcessor(
                                                     BusinessAttractionRepository businessAttractionRepository,
+                                                    SellingRepository sellingRepository,
                                                     BusinessAttractionScoringContext businessAttractionScoringContext) {
         return store -> {
-            BusinessAttraction attraction = null;
-            int score;
-            Map<String, List<Integer>> thresholds = businessAttractionScoringContext.getStoreThresholds();
-            for(ServiceIndustry serviceIndustry : businessAttractionScoringContext.getServiceIndustryList()) {
+            // 이 행(store)은 특정 업종 하나의 데이터이므로 그 업종만 점수를 매긴다
+            ServiceIndustry industry = store.getServiceIndustry();
+            if (industry == null || store.getAdministrativeDistrict() == null) return null;
 
-                score = calculateScore(store.getSimilarIndustryStoreCount(),
-                        thresholds.get(serviceIndustry.getServiceIndustryCode()));
+            List<Long> thresholds = businessAttractionScoringContext.getStoreThresholds()
+                    .get(industry.getServiceIndustryCode());
+            // 임계값이 없는 업종(매출 데이터 없음)은 건너뜀 — processor가 null을 반환하면 writer로 넘어가지 않는다
+            if (thresholds == null) return null;
 
-                BusinessAttractionId id = BusinessAttractionId.builder()
-                        .administrativeDistrictId(store.getAdministrativeDistrict())
-                        .serviceIndustryId(serviceIndustry)
-                        .standardYearQuarterCode(businessAttractionScoringContext.getStandardYearQuarterCode())
-                        .build();
+            String quarter = businessAttractionScoringContext.getStandardYearQuarterCode();
+            int storeCount = store.getSimilarIndustryStoreCount();
 
-                // Repository에서 BusinessAttraction 엔티티 조회
-                Optional<BusinessAttraction> businessAttraction = businessAttractionRepository.findById(id);
+            // 매출 데이터가 없거나 점포가 0개면 점포당 매출 0 → 최저점
+            long sellingPerStore = sellingRepository
+                    .findByStandardYearQuarterCodeAndAdministrativeDistrictAndServiceIndustry(
+                            quarter, store.getAdministrativeDistrict(), industry)
+                    .filter(selling -> storeCount > 0 && selling.getThisMonthSellingAmt() != null)
+                    .map(selling -> selling.getThisMonthSellingAmt().longValue() / storeCount)
+                    .orElse(0L);
 
-                // Optional이 비어있으면 continue를 사용하여 루프의 다음 반복으로 넘어갑니다.
-                if (businessAttraction.isEmpty()) continue;
+            BusinessAttractionId id = BusinessAttractionId.builder()
+                    .administrativeDistrictId(store.getAdministrativeDistrict())
+                    .serviceIndustryId(industry)
+                    .standardYearQuarterCode(quarter)
+                    .build();
 
-
-                attraction = businessAttraction.get();
-
-                attraction.updateStoreScore(score);
-
-            }
-
-            return attraction;
+            return businessAttractionRepository.findById(id)
+                    .map(attraction -> {
+                        attraction.updateStoreScore(calculateScore(sellingPerStore, thresholds));
+                        return attraction;
+                    })
+                    .orElse(null);
         };
     }
 
-    private int calculateScore(long similarIndustryStoreCount,List<Integer>  thresholds) {
-        if (similarIndustryStoreCount <= thresholds.get(0)) {
-            return 5;
-        } else if (similarIndustryStoreCount <= thresholds.get(1)) {
+    static int calculateScore(long sellingPerStore, List<Long> thresholds) {
+        if (sellingPerStore <= thresholds.get(0)) {
+            return 5;   // 하위 25%: 수요 대비 점포가 많아 포화
+        } else if (sellingPerStore <= thresholds.get(1)) {
             return 10;
         } else {
-            return 15;
+            return 15;  // 상위 50%: 점포당 매출이 높아 아직 여유가 있음
         }
     }
 
