@@ -3,8 +3,32 @@ import { useQuery } from "@tanstack/react-query"
 import { getCacheKey, getToken } from "@/libs/cache"
 import { TypeAnalysisReportFilter, mapKey } from "@/queries/api/map"
 
+export type TypeMetricComparison = {
+    value: number
+    guAverage: number
+    seoulAverage: number
+    seoulRank: number
+    seoulTotal: number
+    guRank: number
+    guTotal: number
+}
+
+export type TypeComparisonInfo = {
+    siGunGu: string
+    sellingAmount: TypeMetricComparison | null
+    sellingAmountPerStore: TypeMetricComparison | null
+    storeCount: TypeMetricComparison | null
+    openingRate: TypeMetricComparison | null
+    closingRate: TypeMetricComparison | null
+    floatingPopulation: TypeMetricComparison | null
+    residentPopulation: TypeMetricComparison | null
+    totalExpenditure: TypeMetricComparison | null
+}
+
 export type TypeSearchAnalysisReportResult = {
     errorMessage?: string
+    standardYearQuarterCode?: string
+    comparisonInfo?: TypeComparisonInfo
     id: number
     address: string
     administrativeCode?: string
@@ -28,8 +52,23 @@ export type TypeSearchAnalysisReportResult = {
         fridayFloatingPopulationCount: number
         saturdayFloatingPopulationCount: number
         sundayFloatingPopulationCount: number
+        maleFloatingPopulationCount: number
+        femaleFloatingPopulationCount: number
+        /** 00~06, 06~11, 11~14, 14~17, 17~21, 21~24 */
+        timeZoneFloatingPopulationCounts: number[]
       }
       incomeConsumptionInfo: {
+        incomeSectionCode: string
+        totalExpenditureAmount: number
+        groceriesExpenditureAmount: number
+        clothesFootwearExpenditureAmount: number
+        leisureSpecialExpenditureAmount: number
+        medicalCarePharmacyExpenditureAmount: number
+        transportExpenditureAmount: number
+        educationExpenditureAmount: number
+        pleasureExpenditureAmount: number
+        leisureCultureExpenditureAmount: number
+        etcExpenditureAmount: number
         foodExpenditureAmount: number
       }
       indexQuarterlyQuotientInfo: {
@@ -61,6 +100,8 @@ export type TypeSearchAnalysisReportResult = {
         openingBusinessStoreCount: number
         closingBusinessRate: number
         closingBusinessStoreCount: number
+        storeCount: number
+        franchiseStoreCount: number
       }
       sellingInfo?: {
         thisMonthSellingAmount: number
@@ -82,6 +123,17 @@ export type TypeSearchAnalysisReportResult = {
         ageGrade40SellingCount: number
         ageGrade50SellingCount: number
         ageGrade60AndAboveSellingCount: number
+        midweekSellingAmount: number
+        weekendSellingAmount: number
+        /** 월 ~ 일 */
+        dayOfWeekSellingAmounts: number[]
+        /** 00~06, 06~11, 11~14, 14~17, 17~21, 21~24 */
+        timeZoneSellingAmounts: number[]
+        timeZoneSellingCounts: number[]
+        maleSellingAmount: number
+        femaleSellingAmount: number
+        /** 10대 ~ 60대 이상 */
+        ageGradeSellingAmounts: number[]
       }
     }
 
