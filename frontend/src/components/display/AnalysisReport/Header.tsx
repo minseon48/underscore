@@ -13,6 +13,7 @@ import {
 
 import { Radar } from "react-chartjs-2"
 import { TypeSearchAnalysisReportResult } from "@/queries/api/map/useSearchAnalysisReport"
+import { SCORE_MAX, SCORE_MAX_TOTAL, Tone, formatQuarter, scoreGrade } from "./insights"
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler)
 
@@ -30,12 +31,14 @@ type Props = {
 }
 
 const AnalysisReportHeader = ({ data }: Props) => {
+    const grade = scoreGrade(data.totalScore)
+    // 항목마다 만점(15/20)이 달라서 달성률(%)로 맞춰 그린다
     const radarData: ChartData<"radar"> = {
         labels: data.labels.map((label) => Labels[label] ?? label),
         datasets: [
             {
-              label: "개업 매력도",
-              data: data.businessAttractionScores,
+              label: "개업 매력도 달성률",
+              data: data.businessAttractionScores.map((score, i) => Math.round((score / SCORE_MAX[i]) * 100)),
               backgroundColor: "rgba(22, 119, 255, 0.32)",
               borderWidth: 1,
               borderColor: "rgb(22, 119, 255)",
@@ -49,8 +52,8 @@ const AnalysisReportHeader = ({ data }: Props) => {
         scales: {
             r: {
                 min: 0,
-                max: 20,
-                ticks: { display: false, stepSize: 5 },
+                max: 100,
+                ticks: { display: false, stepSize: 25 },
                 },
             },
         }
@@ -59,9 +62,14 @@ const AnalysisReportHeader = ({ data }: Props) => {
         <Header>
             <Info>
                 <Address>{data.address}</Address>
-                <Industry>{data.serviceIndustryName}</Industry>
+                <Industry>
+                    {data.serviceIndustryName}
+                    {data.standardYearQuarterCode && ` · ${formatQuarter(data.standardYearQuarterCode)} 기준`}
+                </Industry>
                 <Score>
-                    개업 매력도 <em>{data.totalScore}</em>점
+                    개업 매력도 <em>{data.totalScore}</em>
+                    <small> / {SCORE_MAX_TOTAL}점</small>
+                    <Grade $tone={grade.tone}>{grade.label}</Grade>
                 </Score>
             </Info>
             <Radar data={radarData} options={radarOptions} width={180} height={160} />
@@ -110,6 +118,21 @@ const Score = styled.span`
     font-weight: 500;
     color: rgb(var(--color-primary600));
   }
+  small {
+    color: rgb(var(--color-neutral700));
+  }
+`
+
+const Grade = styled.span<{ $tone: Tone }>`
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: ${(props) => props.theme.typo.size.xs};
+  vertical-align: middle;
+  color: ${(props) =>
+    props.$tone === "good" ? "rgb(var(--color-green700))" : props.$tone === "bad" ? "rgb(var(--color-red600))" : "rgb(var(--color-neutral800))"};
+  background: ${(props) =>
+    props.$tone === "good" ? "rgb(var(--color-green100))" : props.$tone === "bad" ? "rgb(var(--color-red100))" : "rgb(var(--color-neutral300))"};
 `
 
 export default AnalysisReportHeader

@@ -6,7 +6,11 @@ import { TypeSearchAnalysisReportResult } from "@/queries/api/map/useSearchAnaly
 import AnalysisReportHeader from "./Header"
 import AnalysisReportNav from "./Nav"
 import AnalysisReportSection from "./Section"
+import AnalysisReportSummary from "./Summary"
 import { REPORT_SECTIONS } from "./sections"
+import { SCORE_MAX } from "./insights"
+
+const NAV_ITEMS = [{ key: "summary", title: "한눈에 보기" }, ...REPORT_SECTIONS.map(({ key, title }) => ({ key, title }))]
 
 type Props = {
     data?: TypeSearchAnalysisReportResult
@@ -17,7 +21,7 @@ type Props = {
 
 const AnalysisReport = ({ data, isLoading, isError, onClose }: Props) => {
     const contentRef = useRef<HTMLDivElement>(null)
-    const [activeKey, setActiveKey] = useState(REPORT_SECTIONS[0].key)
+    const [activeKey, setActiveKey] = useState(NAV_ITEMS[0].key)
 
 
     useEffect(() => {
@@ -48,7 +52,7 @@ const AnalysisReport = ({ data, isLoading, isError, onClose }: Props) => {
                 },
                 {root, threshold: 0.35},
             )
-            REPORT_SECTIONS.forEach(({ key }) => {
+            NAV_ITEMS.forEach(({ key }) => {
                 const el = root.querySelector(`#report-section-${key}`)
                 if (el) observer.observe(el)
                 })
@@ -76,19 +80,23 @@ const AnalysisReport = ({ data, isLoading, isError, onClose }: Props) => {
                         {data.errorMessage && <ErrorText>{data.errorMessage}</ErrorText>}
                         <Body>
                             <AnalysisReportNav
-                                sections={REPORT_SECTIONS.map(({ key, title }) => ({ key, title }))}
+                                sections={NAV_ITEMS}
                                 activeKey={activeKey}
                                 onSelect={onSelect}
                             />
                             <Content ref={contentRef}>
+                                <AnalysisReportSummary data={data} />
                                 {REPORT_SECTIONS.map((section) => (
                                     <AnalysisReportSection
                                         key={section.key}
                                         sectionKey={section.key}
                                         title={section.title}
                                         score={data.businessAttractionScores[section.scoreIndex]}
-                                        rows={section.getRows(data)}
-                                    />
+                                        scoreMax={SCORE_MAX[section.scoreIndex]}
+                                        lead={section.getLead(data)}
+                                    >
+                                        {section.render(data)}
+                                    </AnalysisReportSection>
                                     ))}
                                 </Content>
                                </Body>

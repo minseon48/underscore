@@ -11,6 +11,8 @@ public class BusinessAttractionReportStoreInfo {
     private int openingBusinessStoreCount;
     private double closingBusinessRate;
     private int closingBusinessStoreCount;
+    private int storeCount;
+    private int franchiseStoreCount;
 
     @Builder
     public BusinessAttractionReportStoreInfo(Store store){
@@ -19,5 +21,7 @@ public class BusinessAttractionReportStoreInfo {
         this.openingBusinessStoreCount = store.getOpeningBusinessStoreCount();
         this.closingBusinessRate = store.getClosingBusinessRate();
         this.closingBusinessStoreCount = store.getClosingBusinessStoreCount();
+        this.storeCount = store.getStoreCount();
+        this.franchiseStoreCount = store.getFranchiseStoreCount();
     }
 }

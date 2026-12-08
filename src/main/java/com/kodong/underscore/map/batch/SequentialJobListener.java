@@ -52,12 +52,6 @@ public class SequentialJobListener implements JobExecutionListener {
                     runJob(thirdJob, jobExecution.getJobParameters());
                 }
                 // 일시적으로 Store 값 넣는 부분 추가했을 때 필요한 로직
-                if (jobExecution.getJobInstance().getJobName().equals("businessAttractionInitJob")) {
-                    log.info("BUSINESSATTRACTION UPDATE JOB started");
-                    scoreApiService.updateThresholds();
-                    runJob(thirdJob, jobExecution.getJobParameters());
-                }
-
                 if (jobExecution.getJobInstance().getJobName().equals("temporaryStoreDataInputJob")) {
                     log.info("BUSINESSATTRACTION UPDATE JOB started");
                     scoreApiService.updateThresholds();
