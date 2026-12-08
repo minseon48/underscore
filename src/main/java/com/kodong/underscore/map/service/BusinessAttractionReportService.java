@@ -37,8 +37,10 @@ public class BusinessAttractionReportService {
     private final SellingRepository sellingRepository;
     private final UserMembershipRepository userMembershipRepository;
     private final UserRepository userRepository;
+    private final BusinessAttractionReportComparisonService comparisonService;
 
-    public BusinessAttractionReportResponseDTO getReport(CustomOAuth2User customAuthUser, @RequestBody BusinessAttractionRequest request){
+    public BusinessAttractionReportResponseDTO getReport(String username, @RequestBody BusinessAttractionRequest request){
+
         AdministrativeDistrict administrativeDistrict = administrativeDistrictRepository.findByAdministrativeCode(request.getAdministrativeCode()).orElseThrow();
         ServiceIndustry serviceIndustry = serviceIndustryRepository.findByServiceIndustryCode(request.getServiceIndustryCode()).orElseThrow();
 
@@ -70,11 +72,14 @@ public class BusinessAttractionReportService {
                 .totalScore(businessAttraction.getTotalScore())
                 .serviceIndustryCode(serviceIndustry.getServiceIndustryCode())
                 .serviceIndustryName(serviceIndustry.getServiceIndustryName())
+                .standardYearQuarterCode(businessAttractionScoringContext.getStandardYearQuarterCode())
+                .comparisonInfo(comparisonService.compare(
+                        businessAttractionScoringContext.getStandardYearQuarterCode(), administrativeDistrict, serviceIndustry))
                 .build();
 
 
 
-        User user = userRepository.findByUsername(customAuthUser.getUsername());
+        User user = userRepository.findByUsername(username);
         UserMembership userMembership = userMembershipRepository.findByUser(user)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"해당 유저의 멤버십이 존재하지 않습니다."));
 
