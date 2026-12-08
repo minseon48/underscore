@@ -12,6 +12,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -75,30 +76,40 @@ public class ScoreApiService {
 
     /*파라미터로 넘어온 업종분야 별로 점포 기준 점수 수정*/
     private void updateStoreThresholds(List<ServiceIndustry> serviceIndustryList){
-        Map<String, List<Integer>> storeThresholdsByIndustryCode = new HashMap<>();
+        String quarter = businessAttractionScoringContext.getStandardYearQuarterCode();
+        Map<String,List<Long>> result = new HashMap<>();
 
-        List<Store> storeData;
-        List<Integer> thresholds;
+        for(ServiceIndustry industry : serviceIndustryList){
+            //행정동 id -> 유사 업종 점포 수
+            Map<Long, Integer> storeCountByDong = storeRepository.
+                    findAllByServiceIndustryAndStandardYearQuarterCodeOrderBySimilarIndustryStoreCount(industry,quarter)
+                    .stream()
+                    .collect(Collectors.toMap(s -> s.getAdministrativeDistrict().getId(),
+                                                Store::getSimilarIndustryStoreCount,
+                                                (first, duplicate) -> first)); // 중복 행이 있어도 배치가 멈추지 않도록
+            //점포당 매출 = 매출 ÷ 점포수(점포가 0개인 동은 제외), 오름차순 정렬
+            List<Long> perStore = sellingRepository.
+                                findAllByServiceIndustryAndStandardYearQuarterCodeOrderByThisMonthSellingAmt(industry,quarter)
+                                .stream()
+                                .filter(s -> storeCountByDong.getOrDefault(s.getAdministrativeDistrict().getId(), 0) > 0)
+                                .map(s -> s.getThisMonthSellingAmt().longValue() / storeCountByDong.get(s.getAdministrativeDistrict().getId()))
+                                .sorted()
+                                .toList();
 
-        int num = 0;
-
-        for(ServiceIndustry serviceIndustry : serviceIndustryList){
-            storeData = storeRepository.findAllByServiceIndustryAndStandardYearQuarterCodeOrderBySimilarIndustryStoreCount(serviceIndustry, businessAttractionScoringContext.getStandardYearQuarterCode());
-            thresholds = new ArrayList<>();
-
-            if(storeData.isEmpty()){
-                log.info("현재 이 Store Data는 비어 있습니다. (코드 : "+serviceIndustry.getServiceIndustryCode()+", 연분기 코드 : "+businessAttractionScoringContext.getStandardYearQuarterCode());
+            if(perStore.isEmpty()){
+                log.info("점포당 매출을 계산할 데이터가 없습니다. (코드 : {}, 연분기 코드 : {})", industry.getServiceIndustryCode(), quarter);
+                continue;
             }
 
-            for(int i = 1; i < 3; i++){
-                num = storeData.get(i*(storeData.size()/4)).getSimilarIndustryStoreCount();
-                thresholds.add(num);
-            }
+            int n = perStore.size();
 
-            storeThresholdsByIndustryCode.put(serviceIndustry.getServiceIndustryCode(),thresholds);
+            result.put(industry.getServiceIndustryCode(),
+                    List.of(perStore.get(n / 4), perStore.get(n / 2), perStore.get(n * 3 / 4)));
+
         }
 
-        businessAttractionScoringContext.updateStoreThresholds(storeThresholdsByIndustryCode);
+
+        businessAttractionScoringContext.updateStoreThresholds(result);
     }
 
 

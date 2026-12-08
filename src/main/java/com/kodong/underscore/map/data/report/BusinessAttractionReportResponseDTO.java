@@ -48,6 +48,12 @@ public class BusinessAttractionReportResponseDTO {
     //서비스 업종명
     private String serviceIndustryName;
 
+    //기준 연도·분기 코드 (예: 20261)
+    private String standardYearQuarterCode;
+
+    //자치구 / 서울 비교 정보
+    private BusinessAttractionReportComparisonInfo comparisonInfo;
+
     public BusinessAttractionReportSellingInfo updateSellingInfo(BusinessAttractionReportSellingInfo sellingInfo) {
         this.sellingInfo = sellingInfo;
         return sellingInfo;

@@ -20,6 +20,10 @@ public class BusinessAttractionReportFloatingPopulationInfo {
     private int fridayFloatingPopulationCount;
     private int saturdayFloatingPopulationCount;
     private int sundayFloatingPopulationCount;
+    private int maleFloatingPopulationCount;
+    private int femaleFloatingPopulationCount;
+    // 시간대별 유동인구: 00~06, 06~11, 11~14, 14~17, 17~21, 21~24
+    private int[] timeZoneFloatingPopulationCounts;
 
     @Builder
     public BusinessAttractionReportFloatingPopulationInfo (FloatingPopulation floatingPopulation) {
@@ -37,5 +41,15 @@ public class BusinessAttractionReportFloatingPopulationInfo {
         this.fridayFloatingPopulationCount = floatingPopulation.getFriFlpopCo();
         this.saturdayFloatingPopulationCount = floatingPopulation.getSatFlpopCo();
         this.sundayFloatingPopulationCount = floatingPopulation.getSunFlpopCo();
+        this.maleFloatingPopulationCount = floatingPopulation.getMlFlpopCo();
+        this.femaleFloatingPopulationCount = floatingPopulation.getFmlFlpopCo();
+        this.timeZoneFloatingPopulationCounts = new int[]{
+                floatingPopulation.getTmzon0006FlpopCo(),
+                floatingPopulation.getTmzon0611FlpopCo(),
+                floatingPopulation.getTmzon1114FlpopCo(),
+                floatingPopulation.getTmzon1417FlpopCo(),
+                floatingPopulation.getTmzon1721FlpopCo(),
+                floatingPopulation.getTmzon2124FlpopCo(),
+        };
     }
 }
