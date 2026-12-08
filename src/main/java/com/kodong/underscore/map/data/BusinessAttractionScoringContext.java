@@ -1,3 +1,4 @@
+
 package com.kodong.underscore.map.data;
 
 import com.kodong.underscore.map.entity.ServiceIndustry;
@@ -18,7 +19,7 @@ public class BusinessAttractionScoringContext {
     //업종 매출 점수 구간 임계값 목록
     private final Map<String,List<Long>> sellingThresholds= new HashMap<>();
     //유사 업종 점포수 점수 구간 임계값 목록
-    private final Map<String,List<Integer>> storeThresholds= new HashMap<>();
+    private final Map<String,List<Long>> storeThresholds= new HashMap<>();
     /*상권변화지표 코드 문자열 목록
     * LL:다이나믹, LH:상권확장, HH:정체, HL:상권축소*/
     private final List<String> indexQuarterlyQuotientThresholds= new ArrayList<>(Arrays.asList("LL","HH","HL","LH"));
@@ -46,7 +47,7 @@ public class BusinessAttractionScoringContext {
         return Collections.unmodifiableMap(sellingThresholds);
     }
 
-    public Map<String,List<Integer>> getStoreThresholds() {
+    public Map<String,List<Long>> getStoreThresholds() {
         return Collections.unmodifiableMap(storeThresholds);
     }
 
@@ -88,7 +89,7 @@ public class BusinessAttractionScoringContext {
         this.sellingThresholds.putAll(sellingThresholds);
     }
 
-    public void updateStoreThresholds(Map<String, List<Integer>> storeThresholds) {
+    public void updateStoreThresholds(Map<String, List<Long>> storeThresholds) {
         this.storeThresholds.clear();
         this.storeThresholds.putAll(storeThresholds);
     }
