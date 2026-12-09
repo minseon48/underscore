@@ -84,6 +84,7 @@ public class ScoreApiService {
             Map<Long, Integer> storeCountByDong = storeRepository.
                     findAllByServiceIndustryAndStandardYearQuarterCodeOrderBySimilarIndustryStoreCount(industry,quarter)
                     .stream()
+                    .filter(s -> s.getAdministrativeDistrict() != null) // 행정동 매핑이 안 된 행 제외
                     .collect(Collectors.toMap(s -> s.getAdministrativeDistrict().getId(),
                                                 Store::getSimilarIndustryStoreCount,
                                                 (first, duplicate) -> first)); // 중복 행이 있어도 배치가 멈추지 않도록
@@ -91,6 +92,7 @@ public class ScoreApiService {
             List<Long> perStore = sellingRepository.
                                 findAllByServiceIndustryAndStandardYearQuarterCodeOrderByThisMonthSellingAmt(industry,quarter)
                                 .stream()
+                                .filter(s -> s.getAdministrativeDistrict() != null && s.getThisMonthSellingAmt() != null)
                                 .filter(s -> storeCountByDong.getOrDefault(s.getAdministrativeDistrict().getId(), 0) > 0)
                                 .map(s -> s.getThisMonthSellingAmt().longValue() / storeCountByDong.get(s.getAdministrativeDistrict().getId()))
                                 .sorted()
